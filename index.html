@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Handloom Heritage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+font-style:italic;
+background-image:url("https://img.freepik.com/premium-photo/national-handloom-day-india-celebration-concept-typography-vector-illustration-generative-ai_756405-15998.jpg?w=2000");
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+background-repeat:no-repeat;
+color:white;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 40px;
+background:rgba(0,0,0,0.6);
+backdrop-filter:blur(10px);
+position:relative;
+}
+
+.backArrow{
+position:absolute;
+left:15px;
+top:15px;
+font-size:26px;
+cursor:pointer;
+}
+
+.userSection{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+button{
+background:#ffcc70;
+border:none;
+padding:8px 16px;
+margin:5px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#ffb347;
+}
+
+.container{
+background:rgba(0,0,0,0.55);
+backdrop-filter:blur(15px);
+margin:40px;
+padding:30px;
+border-radius:20px;
+}
+
+.authCard{
+background:rgba(0,0,0,0.7);
+padding:30px;
+border-radius:20px;
+width:380px;
+margin:auto;
+}
+
+/* Compact Inputs */
+input, select, textarea{
+width:100%;
+padding:5px 8px;
+margin:5px 0;
+border-radius:15px;
+border:none;
+background:rgba(255,255,255,0.15);
+color:white;
+font-size:13px;
+}
+
+textarea{
+height:60px;
+resize:none;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+padding:15px;
+border-radius:15px;
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.centerPopup{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:rgba(0,0,0,0.9);
+padding:30px;
+border-radius:20px;
+z-index:1000;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const {useState} = React;
+
+const categories = [
+"Handloom Sarees","Handloom Kurtis","Handloom Scarf",
+"Handloom Bags","Handloom Sweaters","Handloom Curtains",
+"Handloom Blinds","Boys Kurtis","Men Shirts",
+"Men Dhothis","Handloom Dheevan Sets"
+];
+
+const industries=["Kanchipuram","Banarasi","Pochampally","Chanderi","Mangalagiri"];
+
+function generateProducts(category){
+
+const categoryImages = {
+
+"Handloom Sarees":[
+"https://www.samyakk.com/blog/wp-content/uploads/2024/01/Royal-Purple-Zari-Woven-Banarasi-Silk-Saree.jpg",
+"https://i.pinimg.com/originals/ed/25/31/ed25319b73006d44fe2b71ee1da033be.png",
+"https://sunasa.in/cdn/shop/products/Maharashtrian-bride-in-red-Paithani-saree.jpg?v=1678445721",
+"https://sunasa.in/cdn/shop/files/pure-paithani-silk-pastel-pink-handloom-saree-with-muniya-border_1066x.jpg?v=1705655408",
+"https://i.pinimg.com/originals/50/2a/14/502a14c20f6453f6d4cb034f913c9aae.jpg",
+"https://i.pinimg.com/originals/9f/c3/8a/9fc38a54f8165b5e5ebbd94b0472b472.jpg",
+"https://static3.azafashions.com/uploads/product_gallery/1626871-0523266001645086257.jpg",
+"https://weddingsecrets.in/wp-content/uploads/2024/01/WhatsApp-Image-2024-01-26-at-11.24.41-1-715x1024.jpeg"
+],
+
+"Handloom Kurtis":[
+"https://gillori.com/cdn/shop/products/GilloriRedSilkKurtaSetwithDupattaPartywear_1800x1800.jpg?v=1697258153",
+"https://wforwoman.com/cdn/shop/files/23AUWS10161-122807_2.jpg?v=1721297389",
+"https://www.libas.in/cdn/shop/files/green-yoke-design-silk-kurta-libas-2.jpg?v=1713522796",
+"https://shopforaurelia.com/cdn/shop/files/23AUD14224-704233_1.jpg?v=1722003281",
+"http://s3.weddbook.com/t4/2/9/7/2973986/indian-handmade-embroidered-full-mirrror-work-anarkali-rayon-kurti-yellow-kurtis-ethnic-kurtis-pocket-kurtis-quotboho-wedding-dressquot.jpg",
+"https://i.pinimg.com/originals/e0/3b/0e/e03b0e515ee129866827ed53daeffe33.jpg",
+"https://images.herzindagi.info/image/2024/Sep/Sweetheart-Neckline-Design.jpg",
+"https://baggout.com/wp-content/uploads/2023/04/7ef22bf817a3b71daebcea3178474d4b-scaled.jpg"
+],
+
+"Handloom Scarf":[
+"https://www.styleinthesway.com/wp-content/uploads/2022/12/DSC_6178-scaled.jpg",
+"https://i.pinimg.com/originals/ec/04/bc/ec04bc309bf4318c1e3a3a7b40dc5d7e.jpg",
+"https://i.pinimg.com/originals/d0/d6/b0/d0d6b0abf64da2f9098f1dfcad77ca22.jpg",
+"https://i.pinimg.com/736x/0a/06/0c/0a060c6aaefcc312c2a66b48f84d9eaa.jpg",
+"https://i.pinimg.com/736x/6d/50/64/6d5064a7fee26340dffbdc8d7bf41e76.jpg",
+"https://i.pinimg.com/736x/37/64/cd/3764cd8b511b113138dc078ec368833f.jpg",
+"https://cdn.shopify.com/s/files/1/0226/8079/products/il_fullxfull.1048537741_phue_1000x1000.jpg?v=1471677725",
+"https://i.pinimg.com/originals/dd/c7/62/ddc762db0e955b61a16dabbec839e17c.jpg"
+],
+
+"Handloom Bags":[
+"https://www.jiomart.com/images/product/500x630/rv2behrest/anekaant-kooky-ntural-pink-boho-chevron-embellished-handloom-cotton-canvas-sling-bag-product-images-rv2behrest-0-202402171315.jpg",
+"https://5.imimg.com/data5/DV/HU/EL/SELLER-100886161/designer-handloom-bag-1000x1000.jpg",
+"https://img3.exportersindia.com/product_images/bc-full/2021/5/7069657/img-20201209-wa0180--1621055475.jpg",
+"https://5.imimg.com/data5/SELLER/Default/2022/5/XQ/IN/SJ/29130351/handloom-shoulder-bag-1000x1000.jpeg",
+"https://5.imimg.com/data5/ANDROID/Default/2023/6/312648235/WE/IR/NR/76715725/product-jpeg-500x500.jpg",
+"http://www.seamsunbranded.com/cdn/shop/files/Everydayhandloombag_grande.jpg?v=1712822908",
+"https://ishk.co.za/wp-content/uploads/2019/02/Untitled-28.jpg",
+"https://m.media-amazon.com/images/I/51jxvFospYL._AC_.jpg"
+],
+
+"Handloom Sweaters":[
+"https://tse2.mm.bing.net/th/id/OIP.1okfjbLa7IwOPXgfAjn53wHaHa?pid=Api&P=0&h=180",
+"https://www.katia.com/files/mod/6209/pattern-knit-crochet-man-sweater-autumn-winter-katia-6209-6-g.jpg",
+"https://tse2.mm.bing.net/th/id/OIP.w9b_UiCWLmtejE7u3AddNAHaHa?pid=Api&P=0&h=180",
+"https://tse4.mm.bing.net/th/id/OIP.nt-xZcA466SdtE6AQOJRBgHaJ3?pid=Api&P=0&h=180",
+"https://i.ytimg.com/vi/ZTKuImrxlAc/maxresdefault.jpg",
+"https://i5.walmartimages.com/seo/Inleife-Mens-Plus-Size-Sweaters-Fashion-Men-s-Wool-Sweater-Stand-Up-Collar-Solid-Long-Sleeve-Knitted-Pullovers_b749820b-e58c-44fc-adfd-ad2501a2a669.708b50f2ac593a068249f25634966804.jpeg",
+"https://www.fashionbeans.com/wp-content/uploads/2024/06/Brooks-Brothers-Brushed-Wool-Crewneck-Sweater-768x769.jpg",
+""
+],
+
+"Handloom Curtains":[
+"https://varsaca.com/cdn/shop/files/Red_And_Sky_Blue_Assamese_Handloom_Sheer_Curtains.jpg?v=1726825838",
+"https://tse1.mm.bing.net/th/id/OIP.XFuKAaxZ0ux3uE2H2GrLvQHaHa?pid=Api&P=0&h=180",
+"https://images-na.ssl-images-amazon.com/images/I/81HxoxD%2B15L._AC_SL1280_.jpg",
+"https://images-na.ssl-images-amazon.com/images/I/71aFNv2sBCL._AC_SL1280_.jpg",
+"https://imgmedia.lbb.in/media/2020/08/5f326250978eb0098bc4c035_1597137488389.jpg",
+"https://img3.exportersindia.com/product_images/bc-full/2024/6/13375967/watermark/handloom-curtains-1716373311-7441757.jpeg",
+"https://tse3.mm.bing.net/th/id/OIP.eDEEPNonwz7RBx0NnMXBsAHaFX?pid=Api&P=0&h=180",
+"https://tse4.mm.bing.net/th/id/OIP.aEES-vI9af0iMNONPYg6lQHaIq?pid=Api&P=0&h=180"
+],
+
+"Handloom Blinds":[
+"https://www.pitambarhandloom.in/img/services/fancy-chick-blinds.jpg",
+"https://cdn.shopify.com/s/files/1/0590/9092/7682/collections/CREATIVE_1.jpg?v=1725446030",
+"https://img2.exportersindia.com/product_images/bc-full/2022/6/10125135/bamboo-chick-blinds-1654852931-6387496.jpeg",
+"https://img3.exportersindia.com/product_images/bc-full/2021/7/9016307/bamboo-chick-blinds-1625333046-5883424.jpeg",
+"https://www.pitambarhandloom.in/img/services/drop-awnings.jpg",
+"https://4.imimg.com/data4/PX/BY/GLADMIN-25788350/images-stories-virtuemart-product-chick-blinds-500x500.jpg",
+"https://img2.exportersindia.com/product_images/bc-full/2018/11/5927564/outdoor-bamboo-chick-blind-06-1542890279_p_4459753_833781.jpeg",
+"https://cpimg.tistatic.com/08915527/b/4/Wooden-blinds.jpg"
+],
+
+"Boys Kurtis":[
+"https://tse3.mm.bing.net/th/id/OIP.2f3whHYvfBYvc7IEmttxvgHaJ-?pid=Api&P=0&h=180",
+"https://assets.panashindia.com/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/8/4/845mw33-ks1482.jpg",
+"https://static3.azafashions.com/uploads/product_gallery/1590952-0145934001580977455.jpg",
+"https://i.pinimg.com/originals/5d/aa/53/5daa536bbee98e50f1933886894b2fe3.jpg",
+"https://i.pinimg.com/originals/bc/85/e7/bc85e7a86c8fa6f301ae9d78efdf70e4.jpg",
+"https://assets.myntassets.com/h_200,w_200,c_fill,g_auto/h_1440,q_100,w_1080/v1/assets/images/16199226/2021/11/22/df21e34e-d8ec-4fb3-8cc8-bafd97f7b07b1637577815154EnchantedDrapesMenGreenThreadWorkHandloomKurta1.jpg",
+"https://i.pinimg.com/originals/13/1f/4b/131f4b94976e6e800d5fa1e1088d27d8.jpg",
+"https://i.pinimg.com/originals/e2/a3/15/e2a3153f463542e3221266b7c5dc9910.jpg"
+],
+
+"Men Shirts":[
+"https://img3.exportersindia.com/product_images/bc-full/2025/3/14458008/mens-blue-check-shirt-1743246724-7963897.jpeg",
+"https://tse3.mm.bing.net/th/id/OIP.H_P2EvW_koUjvYoK6g09ywHaKj?pid=Api&P=0&h=180",
+"https://img1.exportersindia.com/product_images/bc-full/2021/11/7222920/mens-cotton-shirts-1636695930-6074552.jpeg",
+"https://patrah.com/cdn/shop/products/indigo-ocean-7.jpg?v=1685013861&width=1080",
+"https://trybestonline.com/wp-content/uploads/2024/11/Pure-Handloom-Cotton-Shirts-for-mens.jpg",
+"https://cdn.clothbase.com/uploads/3ee154f5-c72c-419a-afbc-86a316272f09/12_04_2023_JD_KARU-SS23-11-INE_m1_1.jpg",
+"https://i.pinimg.com/736x/89/f2/bc/89f2bc257a1394b3d5aeec9f11545a68.jpg",
+"https://www.avishya.com/cdn/shop/files/4_10074410_FRONT-X-Design_1_b264a917-224b-4916-98d9-a5588ebf23c7.jpg?v=1739016106&width=2000"
+],
+
+"Men Dhothis":[
+"https://cdn.shopify.com/s/files/1/1857/6931/products/8d5c1652-9fdb-4eca-a669-890dc204b9ae1571313331879-Sethukrishna-Men-White-Solid-Readymade-Dhoti-81571313330635-5_1200x.jpg?v=1661430352",
+"https://ik.imagekit.io/ldqsn9vvwgg/images/1521013.jpg",
+"https://priyaodisha.com/cdn/shop/products/handloom-sambalpuri-cotton-unstitched-dhoti-with-utari-for-men-handloom-dhoticotton-priyadarshini-handloom-915711.jpg?v=1680442038&width=1080",
+"http://www.dheu.in/cdn/shop/products/BDK4015DK0389DH_1.jpg?v=1668852888",
+"https://img.buzzfeed.com/buzzfeed-static/static/2020-08/10/5/asset/60b848b3546c/sub-buzz-6168-1597036246-5.jpg",
+"https://tse4.mm.bing.net/th/id/OIP.wCTThHk2qfEYULLBU0_-gQHaLH?pid=Api&P=0&h=180",
+"http://www.ethnicalive.com/wp-content/uploads/imported/EthnicAlive-Handloom-Bhagalpuri-Ethnic-Dhoti-Gamcha-Combo-B0782FZMPP.jpg",
+"https://sethukrishna.com/cdn/shop/products/Mynthra_02_3a3a5846-ae61-4805-9d7a-9e5ef7f8b9a7.jpg?v=1691473478&width=2400"
+],
+
+"Handloom Dheevan Sets":[
+"https://m.media-amazon.com/images/I/71fRpRi-t+L._SL1171_.jpg",
+"https://m.media-amazon.com/images/I/811zVyZeQQL._SL1200_.jpg",
+"https://m.media-amazon.com/images/I/71sOTZB+qIL._SL1434_.jpg",
+"https://rukminim2.flixcart.com/image/612/612/xif0q/diwan-set/z/o/o/diwanset22-mamtaasales-original-imagzga8wnk4kuv3.jpeg?q=70",
+"https://m.media-amazon.com/images/I/81e4ObVSlqL._SL1500_.jpg",
+"http://goswadeshi.in/cdn/shop/products/var00188.jpg?v=1676895727",
+"https://m.media-amazon.com/images/I/71cGkWq+N6L._SL1500_.jpg",
+"https://www.suhaanicreations.in/storage/products/images/A12BD6742927.JPG"
+]
+
+};
+
+let arr=[];
+for(let i=0;i<8;i++){
+arr.push({
+id:category+(i+1),
+name:category+" "+(i+1),
+image:categoryImages[category][i],
+industry:industries[i%5],
+price:2000+(i+1)*150,
+discount:10,
+sizes:["S","M","L","XL","Free Size"]
+});
+}
+return arr;
+}
+
+function App(){
+
+const [page,setPage]=useState("intro");
+const [history,setHistory]=useState([]);
+const [authMode,setAuthMode]=useState("");
+const [user,setUser]=useState(null);
+const [name,setName]=useState("");
+const [selectedCategory,setSelectedCategory]=useState("");
+const [cart,setCart]=useState([]);
+const [showCard,setShowCard]=useState(false);
+const [popup,setPopup]=useState("");
+
+function navigate(p){
+setHistory([...history,page]);
+setPage(p);
+}
+
+function goBack(){
+if(history.length>0){
+let prev=history[history.length-1];
+setHistory(history.slice(0,-1));
+setPage(prev);
+}
+}
+
+function addToCart(item){
+setCart([...cart,item]);
+alert("Added to Cart");
+}
+
+function totalAmount(){
+return cart.reduce((sum,i)=>sum + i.finalPrice*i.qty,0);
+}
+
+return(
+<>
+
+<header>
+{page!=="intro" && <div className="backArrow" onClick={goBack}>←</div>}
+<div>Handloom Heritage</div>
+
+<div className="userSection">
+{user && <span>Welcome, {user} 👋</span>}
+{user && <button onClick={()=>navigate("cart")}>🛒</button>}
+{user && <button onClick={()=>navigate("custom")}>Custom</button>}
+</div>
+
+</header>
+
+{/* INTRO */}
+{page==="intro" &&
+<div className="container">
+<h1>Welcome to Handloom Heritage</h1>
+<button onClick={()=>{navigate("auth");setAuthMode("register")}}>Create Account</button>
+<button onClick={()=>{navigate("auth");setAuthMode("login")}}>Login</button>
+</div>
+}
+
+{/* AUTH */}
+{page==="auth" &&
+<div className="authCard">
+
+{authMode==="register" &&
+<>
+<h2>Create Account</h2>
+<input placeholder="Full Name" value={name} onChange={e=>setName(e.target.value)}/>
+<input placeholder="Phone Number"/>
+<input placeholder="Email"/>
+<input placeholder="Password" type="password"/>
+<button onClick={()=>{
+if(name===""){alert("Enter Name");return;}
+setUser(name);
+navigate("home");
+}}>Register</button>
+</>
+}
+
+{authMode==="login" &&
+<>
+<h2>Login</h2>
+<input placeholder="Enter Your Name" value={name} onChange={e=>setName(e.target.value)}/>
+<input placeholder="Password" type="password"/>
+<button onClick={()=>{
+if(name===""){alert("Enter Name");return;}
+setUser(name);
+navigate("home");
+}}>Login</button>
+</>
+}
+
+</div>
+}
+
+{/* HOME */}
+{page==="home" &&
+<div className="container">
+<h2>Categories</h2>
+<div className="grid">
+{categories.map(c=>
+<button key={c} onClick={()=>{setSelectedCategory(c);navigate("category");}}>
+{c}
+</button>
+)}
+</div>
+</div>
+}
+
+{/* CATEGORY */}
+{page==="category" &&
+<div className="container">
+<h2>{selectedCategory}</h2>
+<div className="grid">
+{generateProducts(selectedCategory).map(p=>{
+const finalPrice=p.price-(p.price*p.discount/100);
+return(
+<div key={p.id} className="card">
+<img src={p.image}/>
+<h4>{p.name}</h4>
+<p>Industry: {p.industry}</p>
+<p><del>₹{p.price}</del></p>
+<p><b>₹{finalPrice}</b></p>
+<select id={"size"+p.id}>
+{p.sizes.map(s=><option key={s}>{s}</option>)}
+</select>
+<input type="number" defaultValue="1" min="1" id={"qty"+p.id}/>
+<button onClick={()=>{
+const size=document.getElementById("size"+p.id).value;
+const qty=parseInt(document.getElementById("qty"+p.id).value);
+addToCart({...p,size,qty,finalPrice});
+}}>
+Add to Cart
+</button>
+</div>
+);
+})}
+</div>
+</div>
+}
+
+{/* CART */}
+{page==="cart" &&
+<div className="container">
+<h2>Your Cart</h2>
+{cart.map((c,i)=>
+<div key={i}>
+{c.name} | {c.size} | Qty:{c.qty} | ₹{c.finalPrice*c.qty}
+</div>
+)}
+<h3>Total: ₹{totalAmount()}</h3>
+<button onClick={()=>navigate("payment")}>Proceed to Payment</button>
+</div>
+}
+
+{/* PAYMENT */}
+{page==="payment" &&
+<div className="container">
+<h2>Select Payment Method</h2>
+
+<button onClick={()=>setShowCard(true)}>Credit Card</button>
+<button onClick={()=>navigate("success")}>Net Banking</button>
+<button onClick={()=>navigate("success")}>Cash on Delivery</button>
+
+{showCard &&
+<div>
+<input placeholder="Card Number"/>
+<input placeholder="Card Holder Name"/>
+<input placeholder="Expiry Date"/>
+<input placeholder="CVC"/>
+<input placeholder="OTP"/>
+<button onClick={()=>navigate("success")}>Confirm Payment</button>
+</div>
+}
+
+</div>
+}
+
+{/* SUCCESS */}
+{page==="success" &&
+<div className="container">
+<h2>Payment Successful ✅</h2>
+<p>Total Cost: ₹{totalAmount()}</p>
+<p>Expected Delivery: {new Date(new Date().setDate(new Date().getDate()+7)).toDateString()}</p>
+<p>Delivery Day: {new Date(new Date().setDate(new Date().getDate()+7)).toLocaleDateString('en-US',{weekday:'long'})}</p>
+<button onClick={()=>navigate("home")}>Back to Home</button>
+</div>
+}
+
+{/* CUSTOM */}
+{page==="custom" &&
+<div className="container">
+<h2>Premium Customization Order</h2>
+
+<select>
+{categories.map(c=><option key={c}>{c}</option>)}
+</select>
+
+<input placeholder="Primary Color"/>
+<input placeholder="Secondary Color"/>
+<input placeholder="Fabric Type"/>
+<input placeholder="Weaving Style"/>
+<input placeholder="Occasion"/>
+<input placeholder="Size"/>
+<input placeholder="Border Style"/>
+<input placeholder="Embroidery Type"/>
+<input type="number" defaultValue="1" id="custQty"/>
+
+<label>Upload Reference Image</label>
+<input type="file" accept="image/*" />
+
+<textarea placeholder="Describe complete design"></textarea>
+
+<button onClick={()=>{
+let qty=parseInt(document.getElementById("custQty").value);
+let final=(4000*qty+1000)*0.85;
+let delivery=new Date();
+delivery.setDate(delivery.getDate()+12);
+
+setPopup(
+`Total Cost: ₹${final}
+Expected Delivery: ${delivery.toDateString()}
+Delivery Day: ${delivery.toLocaleDateString('en-US',{weekday:'long'})}`
+);
+}}>
+Submit Custom Order
+</button>
+
+</div>
+}
+
+{popup &&
+<div className="centerPopup">
+<p>{popup}</p>
+<button onClick={()=>setPopup("")}>Close</button>
+</div>
+}
+
+</>
+);
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+
+</script>
+
+</body>
+</html>
